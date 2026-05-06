@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Tic Tac Toe</title>
+<style>
+:root {
+  --bg:#111; --text:#fff; --cell:#222;
+}
+.light {
+  --bg:#f5f5f5; --text:#111; --cell:#ddd;
+}
+body {
+  background:var(--bg); color:var(--text);
+  font-family:Arial; text-align:center;
+}
+.board {
+  display:grid; grid-template-columns:repeat(3,90px);
+  gap:10px; justify-content:center; margin-top:20px;
+}
+.cell {
+  width:90px; height:90px; font-size:2rem;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--cell); border-radius:12px;
+  cursor:pointer; transition:0.2s;
+}
+.cell:hover { transform:scale(1.1); }
+button { margin:5px; padding:10px; }
+</style>
+</head>
+<body><h1>🔥 Advanced Tic Tac Toe</h1><button onclick="setMode('pvp')">2 Player</button> <button onclick="setMode('ai')">VS AI</button> <button onclick="toggleTheme()">🌙 Toggle Theme</button> <button onclick="resetGame()">Restart</button>
+
+<h3 id="score">Score X:0 | O:0</h3><div class="board" id="board"></div>
+<h2 id="status"></h2><script>
+let board = Array(9).fill('');
+let currentPlayer = 'X';
+let gameMode = 'pvp';
+let gameActive = true;
+let score = {X:0, O:0};
+
+const boardDiv = document.getElementById('board');
+const statusText = document.getElementById('status');
+const scoreText = document.getElementById('score');
+
+function setMode(m){ gameMode=m; resetGame(); }
+
+function createBoard(){
+  boardDiv.innerHTML='';
+  board.forEach((v,i)=>{
+    let d=document.createElement('div');
+    d.className='cell'; d.innerText=v;
+    d.onclick=()=>move(i);
+    boardDiv.appendChild(d);
+  });
+}
+
+function move(i){
+  if(board[i]||!gameActive) return;
+  board[i]=currentPlayer;
+  currentPlayer = currentPlayer==='X'?'O':'X';
+  createBoard(); check();
+
+  if(gameMode==='ai' && currentPlayer==='O' && gameActive){
+    setTimeout(aiMove,300);
+  }
+}
+
+// MINIMAX AI (UNBEATABLE)
+function aiMove(){
+  let bestScore=-Infinity, moveIndex;
+  for(let i=0;i<9;i++){
+    if(board[i]==''){
+      board[i]='O';
+      let score=minimax(board,0,false);
+      board[i]='';
+      if(score>bestScore){ bestScore=score; moveIndex=i; }
+    }
+  }
+  board[moveIndex]='O';
+  currentPlayer='X';
+  createBoard(); check();
+}
+
+function minimax(b,depth,isMax){
+  let result=winnerCheck();
+  if(result!==null){
+    let scores={O:1,X:-1,draw:0};
+    return scores[result];
+  }
+
+  if(isMax){
+    let best=-Infinity;
+    for(let i=0;i<9;i++){
+      if(b[i]==''){
+        b[i]='O';
+        best=Math.max(best,minimax(b,depth+1,false));
+        b[i]='';
+      }
+    }
+    return best;
+  } else {
+    let best=Infinity;
+    for(let i=0;i<9;i++){
+      if(b[i]==''){
+        b[i]='X';
+        best=Math.min(best,minimax(b,depth+1,true));
+        b[i]='';
+      }
+    }
+    return best;
+  }
+}
+
+function winnerCheck(){
+  const w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(let [a,b,c] of w){
+    if(board[a] && board[a]==board[b] && board[a]==board[c]) return board[a];
+  }
+  if(!board.includes('')) return 'draw';
+  return null;
+}
+
+function check(){
+  let res=winnerCheck();
+  if(res){
+    if(res!=='draw'){
+      statusText.innerText=res+' Wins!';
+      score[res]++;
+    } else statusText.innerText='Draw!';
+    gameActive=false;
+    updateScore();
+    return;
+  }
+  statusText.innerText=currentPlayer+" Turn";
+}
+
+function updateScore(){
+  scoreText.innerText=`Score X:${score.X} | O:${score.O}`;
+}
+
+function resetGame(){
+  board=Array(9).fill('');
+  currentPlayer='X'; gameActive=true;
+  statusText.innerText="X Turn";
+  createBoard();
+}
+
+function toggleTheme(){
+  document.body.classList.toggle('light');
+}
+
+// SOUND EFFECT
+let clickSound = new Audio("https://www.soundjay.com/buttons/sounds/button-16.mp3");
+document.addEventListener('click',()=>clickSound.play());
+
+resetGame();
+</script></body>
+</html><!--
+APK + ONLINE MULTIPLAYER GUIDE:
+1. Convert to APK using:
+   - Website: https://webintoapp.com OR https://gonative.io
+2. Upload this HTML file → generate APK
+
+ONLINE MULTIPLAYER (ADVANCED):
+- Use Firebase Realtime Database
+- Sync board state between players
+- I can build this for you if you say "multiplayer code"
+-->
